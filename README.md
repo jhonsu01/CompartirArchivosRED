@@ -2,6 +2,10 @@
 
 # 📡 Compartir Archivos RED
 
+<div align="center">
+  <img src="./assets/banner.png" alt="CompartirArchivosRED Banner" width="100%" />
+</div>
+
 **Transferencia de archivos en red local (LAN/WiFi) entre Android y Windows**
 Descubrimiento automático · Emparejamiento por PIN · Sin nube, sin cables
 
