@@ -57,3 +57,17 @@ jobs:
 
       - name: Build solution
         run: dotnet build windows/CompartirArchivosRED.sln -c Release --nologo
+
+  linux:
+    name: Build Linux (Avalonia)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build Avalonia app
+        run: dotnet build linux/src/App/CompartirArchivosRED.Linux.csproj -c Release --nologo

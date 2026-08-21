@@ -8,12 +8,12 @@ namespace CompartirArchivosRED.Net;
 
 public sealed class Peer
 {
-    public string Id = "";
-    public string Name = "";
-    public string Platform = "";
-    public IPAddress Address = IPAddress.None;
-    public int Port;
-    public DateTime LastSeen;
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Platform { get; set; } = "";
+    public IPAddress Address { get; set; } = IPAddress.None;
+    public int Port { get; set; }
+    public DateTime LastSeen { get; set; }
 
     public string Display => $"{Name}  ·  {Platform}  ·  {Address}";
 }

@@ -8,6 +8,12 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [0.7.0] - 2026-07-03
 
+### Añadido
+
+- **Cliente Linux (.deb)** — nueva app de escritorio para **Linux** (Avalonia, amd64) con las mismas
+  funciones que la de Windows (descubrimiento, envío/recepción, PIN, cambiar carpeta). Reutiliza la misma
+  capa de red. Se compila y publica automáticamente junto al APK y el MSI.
+
 ### Corregido
 
 - **Icono en Android TV**: se añaden iconos **PNG** en todas las densidades, **icono adaptativo** y un

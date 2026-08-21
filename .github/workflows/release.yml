@@ -119,9 +119,42 @@ jobs:
           name: msi
           path: dist/*.msi
 
+  linux:
+    name: DEB (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolver versión
+        id: ver
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "version=${{ github.event.inputs.version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publicar app (linux-x64) y construir .deb
+        run: |
+          v="${{ steps.ver.outputs.version }}"
+          dotnet publish linux/src/App/CompartirArchivosRED.Linux.csproj -c Release -r linux-x64 --self-contained true -p:Version=$v -o linux/publish
+          chmod +x linux/packaging/build-deb.sh
+          linux/packaging/build-deb.sh "$v" "$PWD/linux/publish" "$PWD/dist" "$PWD/linux/packaging/icon.png"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: dist/*.deb
+
   release:
     name: Publicar Release
-    needs: [android, windows]
+    needs: [android, windows, linux]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/')
     steps:
@@ -135,7 +168,7 @@ jobs:
       - name: Reunir binarios
         run: |
           mkdir -p dist
-          find artifacts -type f \( -name '*.apk' -o -name '*.msi' \) -exec cp {} dist/ \;
+          find artifacts -type f \( -name '*.apk' -o -name '*.msi' -o -name '*.deb' \) -exec cp {} dist/ \;
           ls -la dist
 
       - name: Crear/actualizar Release
@@ -153,6 +186,7 @@ jobs:
             | ---------- | ------- |
             | 📱 Android | `CompartirArchivosRED-*.apk` (firmado con clave de depuración, instalable) |
             | 🖥️ Windows | `CompartirArchivosRED-*.msi` (self-contained, no requiere .NET) |
+            | 🐧 Linux | `CompartirArchivosRED-*-amd64.deb` (Debian/Ubuntu x64) |
 
             Consulta el [CHANGELOG](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) para el detalle de cambios.
 

@@ -31,10 +31,11 @@ Descubrimiento automático · Emparejamiento por PIN · Sin nube, sin cables
 
 Descarga la última versión desde la página de **[Releases](https://github.com/jhonsu01/CompartirArchivosRED/releases)**:
 
-| Plataforma | Archivo                              |
-| ---------- | ------------------------------------ |
-| Android    | `CompartirArchivosRED-<versión>.apk` |
-| Windows    | `CompartirArchivosRED-<versión>.msi` |
+| Plataforma | Archivo                                   |
+| ---------- | ----------------------------------------- |
+| Android    | `CompartirArchivosRED-<versión>.apk`      |
+| Windows    | `CompartirArchivosRED-<versión>.msi`      |
+| Linux      | `CompartirArchivosRED-<versión>-amd64.deb`|
 
 Los binarios se compilan y publican **automáticamente** por GitHub Actions en cada tag `v*`.
 
@@ -51,6 +52,7 @@ Los binarios se compilan y publican **automáticamente** por GitHub Actions en c
 ```
 ├── android/            App Android (Kotlin + Jetpack Compose)
 ├── windows/            App Windows (.NET 8 WPF) + instalador WiX (MSI)
+├── linux/              App Linux (.NET 8 Avalonia) + empaquetado .deb
 ├── shared/protocol/    Protocolo común documentado (PROTOCOL.md)
 ├── docs/               Guía de desarrollo y documentación
 ├── .github/workflows/  CI/CD (build + release automático de APK y MSI)
@@ -77,6 +79,16 @@ Requisitos: **JDK 17**, **Android SDK** (o abrir `android/` en Android Studio).
 cd android
 ./gradlew assembleDebug
 # Resultado: android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+### Linux (`.deb`)
+
+Requisitos: **.NET SDK 8** y `dpkg-deb` (Debian/Ubuntu).
+
+```bash
+dotnet publish linux/src/App/CompartirArchivosRED.Linux.csproj -c Release -r linux-x64 --self-contained true -p:Version=0.7.0 -o linux/publish
+linux/packaging/build-deb.sh 0.7.0 "$PWD/linux/publish" "$PWD/dist" "$PWD/linux/packaging/icon.png"
+# Resultado: dist/CompartirArchivosRED-0.7.0-amd64.deb
 ```
 
 ## 📈 Versionado

@@ -30,6 +30,11 @@ windows/**/.vs/
 windows/publish/
 *.user
 
+# ==== .NET / Linux (Avalonia) ====
+linux/**/bin/
+linux/**/obj/
+linux/publish/
+
 # ==== WiX / instaladores ====
 windows/installer/bin/
 windows/installer/obj/

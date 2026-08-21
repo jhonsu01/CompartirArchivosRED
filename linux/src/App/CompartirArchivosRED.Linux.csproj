@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>CompartirArchivosRED</AssemblyName>
+    <RootNamespace>CompartirArchivosRED</RootNamespace>
+    <Product>Compartir Archivos RED</Product>
+    <Company>Jhon Supelano</Company>
+    <Version>0.7.0</Version>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.1.3" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.1.3" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.1.3" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.1.3" />
+  </ItemGroup>
+
+  <!-- Reutiliza la capa de red del cliente Windows (código .NET multiplataforma). -->
+  <ItemGroup>
+    <Compile Include="..\..\..\windows\src\App\Net\Protocol.cs" Link="Net\Protocol.cs" />
+    <Compile Include="..\..\..\windows\src\App\Net\Framed.cs" Link="Net\Framed.cs" />
+    <Compile Include="..\..\..\windows\src\App\Net\DiscoveryService.cs" Link="Net\DiscoveryService.cs" />
+    <Compile Include="..\..\..\windows\src\App\Net\TransferService.cs" Link="Net\TransferService.cs" />
+  </ItemGroup>
+
+</Project>
