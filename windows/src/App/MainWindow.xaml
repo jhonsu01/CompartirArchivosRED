@@ -19,10 +19,19 @@
         </Grid.RowDefinitions>
 
         <!-- Cabecera -->
-        <StackPanel Grid.Row="0" Margin="0,0,0,10">
-            <TextBlock Text="📡 Compartir Archivos RED" FontSize="28" FontWeight="Bold"/>
-            <TextBlock x:Name="SelfInfo" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
-        </StackPanel>
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="📡 Compartir Archivos RED" FontSize="28" FontWeight="Bold"/>
+                <TextBlock x:Name="SelfInfo" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
+            </StackPanel>
+            <Button Grid.Column="1" x:Name="LangBtn" Content="🌐 Español ▾" Click="LangBtn_Click"
+                    Background="{StaticResource SurfaceAltBrush}" Foreground="{StaticResource TextBrush}"
+                    VerticalAlignment="Center" Padding="12,6" FontSize="14"/>
+        </Grid>
 
         <!-- Carpeta de descargas -->
         <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" CornerRadius="8" Padding="10" Margin="0,0,0,12">
@@ -32,7 +41,7 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                    <TextBlock Text="Carpeta de descargas" Foreground="{StaticResource MutedBrush}" FontSize="12"/>
+                    <TextBlock x:Name="FolderLabel" Text="Carpeta de descargas" Foreground="{StaticResource MutedBrush}" FontSize="12"/>
                     <TextBlock x:Name="FolderText" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
                 <Button Grid.Column="1" x:Name="ChangeFolderBtn" Content="Cambiar…" Click="ChangeFolderBtn_Click"
@@ -47,7 +56,7 @@
                 Padding="16" Margin="0,0,0,12" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1">
             <StackPanel>
                 <TextBlock x:Name="PinBannerTitle" FontWeight="SemiBold"/>
-                <TextBlock Text="Comparte este PIN con quien te envía:" Foreground="{StaticResource MutedBrush}" Margin="0,6,0,4"/>
+                <TextBlock x:Name="PinBannerSubtitle" Text="Comparte este PIN con quien te envía:" Foreground="{StaticResource MutedBrush}" Margin="0,6,0,4"/>
                 <TextBlock x:Name="PinBannerCode" FontSize="34" FontWeight="Bold"
                            Foreground="{StaticResource AccentBrush}" FontFamily="Consolas"/>
             </StackPanel>
@@ -56,7 +65,7 @@
         <!-- Lista de dispositivos -->
         <Border Grid.Row="3" Background="{StaticResource SurfaceBrush}" CornerRadius="10" Padding="8" MinHeight="120">
             <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Text="Dispositivos en tu red" FontWeight="SemiBold"
+                <TextBlock x:Name="PeersHeader" DockPanel.Dock="Top" Text="Dispositivos en tu red" FontWeight="SemiBold"
                            Margin="8,6,8,8"/>
                 <ListBox x:Name="PeersList" Background="Transparent" BorderThickness="0"
                          Foreground="{StaticResource TextBrush}"

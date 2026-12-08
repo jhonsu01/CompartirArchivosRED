@@ -22,36 +22,57 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<Peer> _peers = new();
 
     private readonly TextBlock _selfInfo;
+    private readonly TextBlock _folderLabel;
     private readonly TextBlock _folderText;
+    private readonly Button _changeFolderBtn;
     private readonly Border _pinBanner;
     private readonly TextBlock _pinBannerTitle;
+    private readonly TextBlock _pinBannerSubtitle;
     private readonly TextBlock _pinBannerCode;
+    private readonly TextBlock _peersHeader;
     private readonly ListBox _peersList;
     private readonly ProgressBar _progress;
     private readonly TextBox _logBox;
+    private readonly Button _openFolderBtn;
     private readonly Button _sendBtn;
+    private readonly ComboBox _langCombo;
+    private IncomingInfo? _activeIncoming;
+    private bool _updatingLangCombo;
 
     public MainWindow()
     {
         AvaloniaXamlLoader.Load(this);
 
         _selfInfo = this.FindControl<TextBlock>("SelfInfo")!;
+        _folderLabel = this.FindControl<TextBlock>("FolderLabel")!;
         _folderText = this.FindControl<TextBlock>("FolderText")!;
+        _changeFolderBtn = this.FindControl<Button>("ChangeFolderBtn")!;
         _pinBanner = this.FindControl<Border>("PinBanner")!;
         _pinBannerTitle = this.FindControl<TextBlock>("PinBannerTitle")!;
+        _pinBannerSubtitle = this.FindControl<TextBlock>("PinBannerSubtitle")!;
         _pinBannerCode = this.FindControl<TextBlock>("PinBannerCode")!;
+        _peersHeader = this.FindControl<TextBlock>("PeersHeader")!;
         _peersList = this.FindControl<ListBox>("PeersList")!;
         _progress = this.FindControl<ProgressBar>("Progress")!;
         _logBox = this.FindControl<TextBox>("LogBox")!;
+        _openFolderBtn = this.FindControl<Button>("OpenFolderBtn")!;
         _sendBtn = this.FindControl<Button>("SendBtn")!;
+        _langCombo = this.FindControl<ComboBox>("LangCombo")!;
 
         _selfId = LoadOrCreateId();
         _discovery = new DiscoveryService(_selfId, _selfName);
         _transfer = new TransferService(_selfName);
 
-        _selfInfo.Text = $"Tu dispositivo: {_selfName}";
         _folderText.Text = _transfer.DownloadFolder;
         _peersList.ItemsSource = _peers;
+
+        _updatingLangCombo = true;
+        _langCombo.ItemsSource = I18n.Languages;
+        _langCombo.SelectedItem = I18n.CurrentLanguage;
+        _updatingLangCombo = false;
+
+        ApplyTranslations();
+        I18n.LanguageChanged += () => Dispatcher.UIThread.Post(ApplyTranslations);
 
         _discovery.PeersChanged += OnPeersChanged;
         _transfer.Log += AppendLog;
@@ -63,9 +84,35 @@ public partial class MainWindow : Window
         {
             _transfer.StartServer();
             _discovery.Start();
-            AppendLog("Listo. Buscando dispositivos en la red…");
+            AppendLog(I18n.T("log_ready"));
         };
         Closed += (_, _) => { _discovery.Dispose(); _transfer.Dispose(); };
+    }
+
+    private void ApplyTranslations()
+    {
+        _selfInfo.Text = I18n.T("your_device", _selfName);
+        _folderLabel.Text = I18n.T("download_folder");
+        _changeFolderBtn.Content = I18n.T("change");
+        _pinBannerSubtitle.Text = I18n.T("share_pin_prompt");
+        _peersHeader.Text = I18n.T("devices_on_network");
+        _openFolderBtn.Content = I18n.T("open_folder");
+        _sendBtn.Content = I18n.T("send_files");
+        ToolTip.SetTip(_langCombo, I18n.T("language_tooltip"));
+        if (_activeIncoming != null)
+        {
+            _pinBannerTitle.Text = I18n.T("incoming_banner",
+                _activeIncoming.SenderName,
+                _activeIncoming.FileCount,
+                TransferService.FormatSize(_activeIncoming.TotalSize));
+        }
+    }
+
+    private void LangCombo_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_updatingLangCombo) return;
+        if (_langCombo.SelectedItem is LanguageOption opt)
+            I18n.SetLanguage(opt.Code);
     }
 
     private void PeersList_SelectionChanged(object? sender, SelectionChangedEventArgs e)
@@ -86,16 +133,18 @@ public partial class MainWindow : Window
 
     private void OnIncomingStarted(IncomingInfo info) => Dispatcher.UIThread.Post(() =>
     {
-        _pinBannerTitle.Text = $"«{info.SenderName}» quiere enviarte {info.FileCount} archivo(s) " +
-                               $"({TransferService.FormatSize(info.TotalSize)}).";
+        _activeIncoming = info;
+        _pinBannerTitle.Text = I18n.T("incoming_banner",
+            info.SenderName, info.FileCount, TransferService.FormatSize(info.TotalSize));
         _pinBannerCode.Text = info.Pin;
         _pinBanner.IsVisible = true;
     });
 
     private void OnIncomingFinished(bool ok) => Dispatcher.UIThread.Post(() =>
     {
+        _activeIncoming = null;
         _pinBanner.IsVisible = false;
-        AppendLog(ok ? "Recepción finalizada correctamente." : "Recepción cancelada o fallida.");
+        AppendLog(I18n.T(ok ? "log_receive_done" : "log_receive_failed"));
     });
 
     private async void SendBtn_Click(object? sender, RoutedEventArgs e)
@@ -104,7 +153,7 @@ public partial class MainWindow : Window
 
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Selecciona archivos a enviar",
+            Title = I18n.T("select_files_title"),
             AllowMultiple = true
         });
         if (files == null || files.Count == 0) return;
@@ -114,7 +163,7 @@ public partial class MainWindow : Window
             .Where(p => !string.IsNullOrEmpty(p))
             .Select(p => p!)
             .ToList();
-        if (paths.Count == 0) { AppendLog("No se pudieron leer los archivos seleccionados."); return; }
+        if (paths.Count == 0) { AppendLog(I18n.T("log_cannot_read_selected")); return; }
 
         _sendBtn.IsEnabled = false;
         try
@@ -143,7 +192,7 @@ public partial class MainWindow : Window
     {
         var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
-            Title = "Elige la carpeta de descargas",
+            Title = I18n.T("choose_folder_title"),
             AllowMultiple = false
         });
         var path = folders?.FirstOrDefault()?.TryGetLocalPath();
@@ -162,7 +211,7 @@ public partial class MainWindow : Window
                 UseShellExecute = false
             });
         }
-        catch (Exception ex) { AppendLog("No se pudo abrir la carpeta: " + ex.Message); }
+        catch (Exception ex) { AppendLog(I18n.T("log_folder_open_error", ex.Message)); }
     }
 
     /// <summary>Diálogo modal para introducir el PIN mostrado en el receptor.</summary>
@@ -173,7 +222,7 @@ public partial class MainWindow : Window
 
         var dlg = new Window
         {
-            Title = "PIN de emparejamiento",
+            Title = I18n.T("pin_dialog_title"),
             Width = 380,
             SizeToContent = SizeToContent.Height,
             CanResize = false,
@@ -181,8 +230,8 @@ public partial class MainWindow : Window
             Background = new SolidColorBrush(Color.Parse("#121212"))
         };
 
-        var ok = new Button { Content = "Aceptar", IsDefault = true, MinWidth = 90 };
-        var cancel = new Button { Content = "Cancelar", MinWidth = 90 };
+        var ok = new Button { Content = I18n.T("accept"), IsDefault = true, MinWidth = 90 };
+        var cancel = new Button { Content = I18n.T("cancel"), MinWidth = 90 };
         ok.Click += (_, _) => { result = input.Text; dlg.Close(); };
         cancel.Click += (_, _) => { result = null; dlg.Close(); };
 
@@ -198,7 +247,7 @@ public partial class MainWindow : Window
         var panel = new StackPanel { Margin = new Thickness(20), Spacing = 12 };
         panel.Children.Add(new TextBlock
         {
-            Text = $"Introduce el PIN de 6 dígitos que aparece en «{peerName}»:",
+            Text = I18n.T("pin_dialog_message", peerName),
             Foreground = Brushes.White,
             TextWrapping = TextWrapping.Wrap
         });

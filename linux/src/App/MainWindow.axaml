@@ -10,15 +10,19 @@
 
     <Grid Margin="20" RowDefinitions="Auto,Auto,Auto,*,Auto,Auto">
 
-        <StackPanel Grid.Row="0" Margin="0,0,0,10">
-            <TextBlock Text="📡 Compartir Archivos RED" FontSize="28" FontWeight="Bold" Foreground="#EDEDED"/>
-            <TextBlock x:Name="SelfInfo" Foreground="#9E9E9E" Margin="0,4,0,0"/>
-        </StackPanel>
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="📡 Compartir Archivos RED" FontSize="28" FontWeight="Bold" Foreground="#EDEDED"/>
+                <TextBlock x:Name="SelfInfo" Foreground="#9E9E9E" Margin="0,4,0,0"/>
+            </StackPanel>
+            <ComboBox Grid.Column="1" x:Name="LangCombo" VerticalAlignment="Center" MinWidth="135"
+                      FontSize="14" SelectionChanged="LangCombo_SelectionChanged"/>
+        </Grid>
 
         <Border Grid.Row="1" Background="#1E1E1E" CornerRadius="8" Padding="10" Margin="0,0,0,12">
             <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                    <TextBlock Text="Carpeta de descargas" Foreground="#9E9E9E" FontSize="13"/>
+                    <TextBlock x:Name="FolderLabel" Text="Carpeta de descargas" Foreground="#9E9E9E" FontSize="13"/>
                     <TextBlock x:Name="FolderText" Foreground="#EDEDED" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
                 <Button Grid.Column="1" x:Name="ChangeFolderBtn" Content="Cambiar…" Click="ChangeFolderBtn_Click"
@@ -30,14 +34,14 @@
                 Padding="16" Margin="0,0,0,12" BorderBrush="#4F9CF9" BorderThickness="1">
             <StackPanel>
                 <TextBlock x:Name="PinBannerTitle" FontWeight="SemiBold" Foreground="#EDEDED"/>
-                <TextBlock Text="Comparte este PIN con quien te envía:" Foreground="#9E9E9E" Margin="0,6,0,4"/>
+                <TextBlock x:Name="PinBannerSubtitle" Text="Comparte este PIN con quien te envía:" Foreground="#9E9E9E" Margin="0,6,0,4"/>
                 <TextBlock x:Name="PinBannerCode" FontSize="34" FontWeight="Bold" Foreground="#4F9CF9"/>
             </StackPanel>
         </Border>
 
         <Border Grid.Row="3" Background="#1E1E1E" CornerRadius="10" Padding="8">
             <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Text="Dispositivos en tu red" FontWeight="SemiBold"
+                <TextBlock x:Name="PeersHeader" DockPanel.Dock="Top" Text="Dispositivos en tu red" FontWeight="SemiBold"
                            Foreground="#EDEDED" Margin="8,6,8,8"/>
                 <ListBox x:Name="PeersList" Background="Transparent" SelectionChanged="PeersList_SelectionChanged">
                     <ListBox.ItemTemplate>

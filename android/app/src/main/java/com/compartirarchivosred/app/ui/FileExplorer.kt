@@ -46,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import com.compartirarchivosred.app.i18n.I18n
 import com.compartirarchivosred.app.net.formatSize
 import java.io.File
 import java.text.SimpleDateFormat
@@ -87,7 +88,7 @@ fun FileExplorerScreen(
 
         if (!granted) {
             Text(
-                "Para explorar archivos, concede acceso al almacenamiento del dispositivo.",
+                I18n.t("storage_perm_rationale"),
                 color = MaterialTheme.colorScheme.onBackground
             )
             Spacer(Modifier.height(12.dp))
@@ -111,13 +112,13 @@ fun FileExplorerScreen(
                     } catch (e: Exception) {
                         Toast.makeText(
                             context,
-                            "Este dispositivo no permite abrir la pantalla de permisos de archivos.",
+                            I18n.t("storage_perm_unavailable"),
                             Toast.LENGTH_LONG
                         ).show()
                     }
-                }) { Text("Conceder acceso") }
+                }) { Text(I18n.t("grant_access")) }
                 Spacer(Modifier.width(8.dp))
-                TextButton(onClick = onClose) { Text("Cancelar") }
+                TextButton(onClick = onClose) { Text(I18n.t("cancel")) }
             }
             return@Column
         }
@@ -142,7 +143,7 @@ fun FileExplorerScreen(
         ) {
             if (currentDir.absolutePath != root.absolutePath && currentDir.parentFile != null) {
                 item {
-                    EntryRow(icon = "⬆", name = "..", subtitle = "Subir un nivel", selected = false) {
+                    EntryRow(icon = "⬆", name = "..", subtitle = I18n.t("go_up"), selected = false) {
                         currentDir = currentDir.parentFile ?: root
                         selected.clear()
                     }
@@ -150,7 +151,7 @@ fun FileExplorerScreen(
             }
             items(entries, key = { it.absolutePath }) { entry ->
                 if (entry.isDirectory) {
-                    EntryRow(icon = "📁", name = entry.name, subtitle = "Carpeta · ${fmtDate(entry)}", selected = false) {
+                    EntryRow(icon = "📁", name = entry.name, subtitle = "${I18n.t("folder_label")} · ${fmtDate(entry)}", selected = false) {
                         currentDir = entry
                         selected.clear()
                     }
@@ -174,20 +175,20 @@ fun FileExplorerScreen(
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = onClose) { Text("Cancelar") }
+            TextButton(onClick = onClose) { Text(I18n.t("cancel")) }
             Spacer(Modifier.width(8.dp))
             if (pickFolder) {
-                Button(onClick = { onPickFolder(currentDir) }) { Text("Usar esta carpeta") }
+                Button(onClick = { onPickFolder(currentDir) }) { Text(I18n.t("use_this_folder")) }
             } else {
                 OutlinedButton(
                     onClick = { openFile(context, File(selected.first())) },
                     enabled = selected.size == 1
-                ) { Text("Abrir") }
+                ) { Text(I18n.t("open")) }
                 Spacer(Modifier.width(8.dp))
                 Button(
                     onClick = { onPickFiles(selected.map { File(it) }) },
                     enabled = selected.isNotEmpty()
-                ) { Text("Enviar (${selected.size})") }
+                ) { Text(I18n.t("send_count", selected.size)) }
             }
         }
     }
@@ -254,10 +255,10 @@ private fun openFile(context: Context, file: File) {
     } catch (e: android.content.ActivityNotFoundException) {
         Toast.makeText(
             context,
-            "No hay una app instalada para abrir este tipo de archivo.",
+            I18n.t("no_app_for_file"),
             Toast.LENGTH_LONG
         ).show()
     } catch (e: Exception) {
-        Toast.makeText(context, "No se pudo abrir el archivo.", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, I18n.t("cannot_open_file"), Toast.LENGTH_LONG).show()
     }
 }

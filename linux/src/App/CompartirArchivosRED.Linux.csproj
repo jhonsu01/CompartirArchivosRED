@@ -10,7 +10,7 @@
     <RootNamespace>CompartirArchivosRED</RootNamespace>
     <Product>Compartir Archivos RED</Product>
     <Company>Jhon Supelano</Company>
-    <Version>0.7.0</Version>
+    <Version>0.8.0</Version>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
@@ -28,6 +28,7 @@
     <Compile Include="..\..\..\windows\src\App\Net\Framed.cs" Link="Net\Framed.cs" />
     <Compile Include="..\..\..\windows\src\App\Net\DiscoveryService.cs" Link="Net\DiscoveryService.cs" />
     <Compile Include="..\..\..\windows\src\App\Net\TransferService.cs" Link="Net\TransferService.cs" />
+    <Compile Include="..\..\..\windows\src\App\Net\Localization.cs" Link="Net\Localization.cs" />
   </ItemGroup>
 
 </Project>

@@ -16,6 +16,7 @@ public partial class MainWindow : Window
     private readonly DiscoveryService _discovery;
     private readonly TransferService _transfer;
     private readonly ObservableCollection<Peer> _peers = new();
+    private IncomingInfo? _activeIncoming;
 
     public MainWindow()
     {
@@ -25,10 +26,12 @@ public partial class MainWindow : Window
         _discovery = new DiscoveryService(_selfId, _selfName);
         _transfer = new TransferService(_selfName);
 
-        SelfInfo.Text = $"Tu dispositivo: {_selfName}";
         FolderText.Text = _transfer.DownloadFolder;
         PeersList.ItemsSource = _peers;
         PeersList.SelectionChanged += (_, _) => SendBtn.IsEnabled = PeersList.SelectedItem != null;
+
+        ApplyTranslations();
+        I18n.LanguageChanged += () => Dispatcher.Invoke(ApplyTranslations);
 
         _discovery.PeersChanged += OnPeersChanged;
         _transfer.Log += AppendLog;
@@ -40,9 +43,55 @@ public partial class MainWindow : Window
         {
             _transfer.StartServer();
             _discovery.Start();
-            AppendLog("Listo. Buscando dispositivos en la red…");
+            AppendLog(I18n.T("log_ready"));
         };
         Closed += (_, _) => { _discovery.Dispose(); _transfer.Dispose(); };
+    }
+
+    private void ApplyTranslations()
+    {
+        SelfInfo.Text = I18n.T("your_device", _selfName);
+        FolderLabel.Text = I18n.T("download_folder");
+        ChangeFolderBtn.Content = I18n.T("change");
+        PinBannerSubtitle.Text = I18n.T("share_pin_prompt");
+        PeersHeader.Text = I18n.T("devices_on_network");
+        OpenFolderBtn.Content = I18n.T("open_folder");
+        SendBtn.Content = I18n.T("send_files");
+        LangBtn.Content = $"🌐 {I18n.CurrentLanguage.NativeName} ▾";
+        LangBtn.ToolTip = I18n.T("language_tooltip");
+        if (_activeIncoming != null)
+        {
+            PinBannerTitle.Text = I18n.T("incoming_banner",
+                _activeIncoming.SenderName,
+                _activeIncoming.FileCount,
+                TransferService.FormatSize(_activeIncoming.TotalSize));
+        }
+    }
+
+    private void LangBtn_Click(object sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu
+        {
+            Background = (Brush)FindResource("SurfaceBrush"),
+            Foreground = (Brush)FindResource("TextBrush"),
+            BorderBrush = (Brush)FindResource("SurfaceAltBrush")
+        };
+        foreach (var lang in I18n.Languages)
+        {
+            var isCurrent = lang.Code == I18n.CurrentCode;
+            var item = new MenuItem
+            {
+                Header = isCurrent ? $"✓  {lang.NativeName}" : $"     {lang.NativeName}",
+                Background = (Brush)FindResource("SurfaceBrush"),
+                Foreground = isCurrent ? (Brush)FindResource("AccentBrush") : (Brush)FindResource("TextBrush"),
+                FontWeight = isCurrent ? FontWeights.SemiBold : FontWeights.Normal
+            };
+            var code = lang.Code;
+            item.Click += (_, _) => I18n.SetLanguage(code);
+            menu.Items.Add(item);
+        }
+        menu.PlacementTarget = LangBtn;
+        menu.IsOpen = true;
     }
 
     private void OnPeersChanged() => Dispatcher.Invoke(() =>
@@ -60,23 +109,25 @@ public partial class MainWindow : Window
 
     private void OnIncomingStarted(IncomingInfo info) => Dispatcher.Invoke(() =>
     {
-        PinBannerTitle.Text = $"«{info.SenderName}» quiere enviarte {info.FileCount} archivo(s) " +
-                              $"({TransferService.FormatSize(info.TotalSize)}).";
+        _activeIncoming = info;
+        PinBannerTitle.Text = I18n.T("incoming_banner",
+            info.SenderName, info.FileCount, TransferService.FormatSize(info.TotalSize));
         PinBannerCode.Text = info.Pin;
         PinBanner.Visibility = Visibility.Visible;
     });
 
     private void OnIncomingFinished(bool ok) => Dispatcher.Invoke(() =>
     {
+        _activeIncoming = null;
         PinBanner.Visibility = Visibility.Collapsed;
-        AppendLog(ok ? "Recepción finalizada correctamente." : "Recepción cancelada o fallida.");
+        AppendLog(I18n.T(ok ? "log_receive_done" : "log_receive_failed"));
     });
 
     private async void SendBtn_Click(object sender, RoutedEventArgs e)
     {
         if (PeersList.SelectedItem is not Peer peer) return;
 
-        var dlg = new OpenFileDialog { Multiselect = true, Title = "Selecciona archivos a enviar" };
+        var dlg = new OpenFileDialog { Multiselect = true, Title = I18n.T("select_files_title") };
         if (dlg.ShowDialog() != true) return;
         var files = dlg.FileNames;
 
@@ -95,14 +146,14 @@ public partial class MainWindow : Window
     private void OpenFolderBtn_Click(object sender, RoutedEventArgs e)
     {
         try { Process.Start(new ProcessStartInfo(_transfer.DownloadFolder) { UseShellExecute = true }); }
-        catch (Exception ex) { AppendLog("No se pudo abrir la carpeta: " + ex.Message); }
+        catch (Exception ex) { AppendLog(I18n.T("log_folder_open_error", ex.Message)); }
     }
 
     private void ChangeFolderBtn_Click(object sender, RoutedEventArgs e)
     {
         var dlg = new OpenFolderDialog
         {
-            Title = "Elige la carpeta de descargas",
+            Title = I18n.T("choose_folder_title"),
             InitialDirectory = _transfer.DownloadFolder
         };
         if (dlg.ShowDialog() == true && _transfer.ChangeDownloadFolder(dlg.FolderName))
@@ -114,7 +165,7 @@ public partial class MainWindow : Window
     {
         var win = new Window
         {
-            Title = "PIN de emparejamiento",
+            Title = I18n.T("pin_dialog_title"),
             Width = 400,
             SizeToContent = SizeToContent.Height,
             ResizeMode = ResizeMode.NoResize,
@@ -126,7 +177,7 @@ public partial class MainWindow : Window
         var stack = new StackPanel { Margin = new Thickness(20) };
         stack.Children.Add(new TextBlock
         {
-            Text = $"Introduce el PIN de 6 dígitos que aparece en «{peerName}»:",
+            Text = I18n.T("pin_dialog_message", peerName),
             Foreground = (Brush)FindResource("TextBrush"),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 0, 0, 12)
@@ -151,8 +202,8 @@ public partial class MainWindow : Window
             HorizontalAlignment = HorizontalAlignment.Right,
             Margin = new Thickness(0, 16, 0, 0)
         };
-        var cancel = new Button { Content = "Cancelar", Margin = new Thickness(0, 0, 10, 0), MinWidth = 90 };
-        var ok = new Button { Content = "Aceptar", MinWidth = 90, IsDefault = true };
+        var cancel = new Button { Content = I18n.T("cancel"), Margin = new Thickness(0, 0, 10, 0), MinWidth = 90 };
+        var ok = new Button { Content = I18n.T("accept"), MinWidth = 90, IsDefault = true };
         cancel.Background = (Brush)FindResource("SurfaceAltBrush");
         cancel.Foreground = (Brush)FindResource("TextBrush");
         cancel.Click += (_, _) => { win.DialogResult = false; };

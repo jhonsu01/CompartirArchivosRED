@@ -6,6 +6,7 @@ import android.os.Environment
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
 import androidx.documentfile.provider.DocumentFile
+import com.compartirarchivosred.app.i18n.I18n
 import com.compartirarchivosred.app.model.IncomingInfo
 import com.compartirarchivosred.app.model.Peer
 import org.json.JSONObject
@@ -71,7 +72,7 @@ class TransferService(
                     thread(isDaemon = true) { handleIncoming(client) }
                 }
             } catch (e: Exception) {
-                if (running) onLog("Servidor detenido: ${e.message}")
+                if (running) onLog(I18n.t("log_server_stopped", e.message ?: ""))
             }
         }
     }
@@ -94,7 +95,7 @@ class TransferService(
             )
             announced = true
             onIncoming(info)
-            onLog("Solicitud de «${info.senderName}» (${info.fileCount} archivo/s). PIN: $pin")
+            onLog(I18n.t("log_incoming_offer", info.senderName, info.fileCount, pin))
 
             val expires = System.currentTimeMillis() + 60_000
             f.writeLine(msg(Proto.PIN_REQUIRED))
@@ -102,8 +103,8 @@ class TransferService(
             val pinLine = f.readLine()
             val pinMsg = if (pinLine != null) JSONObject(pinLine) else null
             if (pinMsg == null || pinMsg.optString("type") != Proto.PIN) { f.writeLine(reject("denied")); return }
-            if (System.currentTimeMillis() > expires) { f.writeLine(reject("expired")); onLog("PIN expirado."); return }
-            if (pinMsg.optString("pin") != pin) { f.writeLine(reject("bad_pin")); onLog("PIN incorrecto."); return }
+            if (System.currentTimeMillis() > expires) { f.writeLine(reject("expired")); onLog(I18n.t("log_pin_expired")); return }
+            if (pinMsg.optString("pin") != pin) { f.writeLine(reject("bad_pin")); onLog(I18n.t("log_pin_incorrect")); return }
 
             f.writeLine(msg(Proto.ACCEPTED))
 
@@ -128,16 +129,16 @@ class TransferService(
                 }
                 done += size
                 count++
-                onLog("Recibido: $savedName (${formatSize(size)})")
+                onLog(I18n.t("log_received_file", savedName, formatSize(size)))
             }
             if (ok && count > 0) {
                 onNotify(
-                    "Archivos recibidos",
-                    "$count archivo(s) de ${info.senderName}"
+                    I18n.t("notif_received_title"),
+                    I18n.t("notif_received_body", count, info.senderName)
                 )
             }
         } catch (e: Exception) {
-            onLog("Error en recepción: ${e.message}")
+            onLog(I18n.t("log_receive_error", e.message ?: ""))
         } finally {
             onProgress(0f)
             if (announced) onIncoming(null)
@@ -168,7 +169,7 @@ class TransferService(
     }
 
     private fun sendItems(peer: Peer, items: List<OutItem>, pinProvider: () -> String?): Boolean {
-        if (items.isEmpty()) { onLog("No hay archivos válidos que enviar."); return false }
+        if (items.isEmpty()) { onLog(I18n.t("log_no_valid_files")); return false }
         val total = items.sumOf { it.size }
 
         try {
@@ -186,10 +187,10 @@ class TransferService(
                 val reqLine = f.readLine()
                 val req = if (reqLine != null) JSONObject(reqLine) else null
                 if (req == null || req.optString("type") != Proto.PIN_REQUIRED) {
-                    onLog("El receptor no solicitó PIN."); return false
+                    onLog(I18n.t("log_no_pin_requested")); return false
                 }
 
-                val pin = pinProvider() ?: run { onLog("Envío cancelado."); return false }
+                val pin = pinProvider() ?: run { onLog(I18n.t("log_send_cancelled")); return false }
                 f.writeLine(
                     JSONObject().put("v", Proto.VERSION).put("type", Proto.PIN)
                         .put("pin", pin.trim()).toString()
@@ -198,7 +199,7 @@ class TransferService(
                 val respLine = f.readLine()
                 val resp = if (respLine != null) JSONObject(respLine) else null
                 if (resp == null || resp.optString("type") != Proto.ACCEPTED) {
-                    onLog("Rechazado por el receptor: ${resp?.optString("reason") ?: "desconocido"}")
+                    onLog(I18n.t("log_rejected", resp?.optString("reason") ?: I18n.t("reason_unknown")))
                     return false
                 }
 
@@ -215,15 +216,15 @@ class TransferService(
                         }
                     }
                     done += item.size
-                    onLog("Enviado: ${item.name} (${formatSize(item.size)})")
+                    onLog(I18n.t("log_sent_file", item.name, formatSize(item.size)))
                 }
                 f.writeLine(msg(Proto.DONE))
-                onLog("Transferencia completada.")
-                onNotify("Envío completado", "${items.size} archivo(s) a ${peer.name}")
+                onLog(I18n.t("log_transfer_complete"))
+                onNotify(I18n.t("notif_sent_title"), I18n.t("notif_sent_body", items.size, peer.name))
                 return true
             }
         } catch (e: Exception) {
-            onLog("Error en envío: ${e.message}")
+            onLog(I18n.t("log_send_error", e.message ?: ""))
             return false
         } finally {
             onProgress(0f)

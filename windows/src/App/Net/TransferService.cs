@@ -65,12 +65,12 @@ public sealed class TransferService : IDisposable
             DownloadFolder = path;
             Directory.CreateDirectory(Path.GetDirectoryName(SettingsFile)!);
             File.WriteAllText(SettingsFile, path);
-            Log?.Invoke($"Carpeta de descargas: {path}");
+            Log?.Invoke(I18n.T("log_download_folder", path));
             return true;
         }
         catch (Exception ex)
         {
-            Log?.Invoke("No se pudo cambiar la carpeta: " + ex.Message);
+            Log?.Invoke(I18n.T("log_folder_change_error", ex.Message));
             return false;
         }
     }
@@ -120,7 +120,7 @@ public sealed class TransferService : IDisposable
                 };
                 announced = true;
                 IncomingStarted?.Invoke(info);
-                Log?.Invoke($"Solicitud de «{info.SenderName}» ({info.FileCount} archivo/s). PIN: {pin}");
+                Log?.Invoke(I18n.T("log_incoming_offer", info.SenderName, info.FileCount, pin));
 
                 var expires = DateTime.UtcNow.AddSeconds(60);
                 f.WriteLine(new Msg { Type = Proto.PIN_REQUIRED }.ToJson());
@@ -129,9 +129,9 @@ public sealed class TransferService : IDisposable
                 if (pinMsg == null || pinMsg.Type != Proto.PIN)
                 { f.WriteLine(new Msg { Type = Proto.REJECTED, Reason = "denied" }.ToJson()); return; }
                 if (DateTime.UtcNow > expires)
-                { f.WriteLine(new Msg { Type = Proto.REJECTED, Reason = "expired" }.ToJson()); Log?.Invoke("PIN expirado."); return; }
+                { f.WriteLine(new Msg { Type = Proto.REJECTED, Reason = "expired" }.ToJson()); Log?.Invoke(I18n.T("log_pin_expired")); return; }
                 if (pinMsg.Pin != pin)
-                { f.WriteLine(new Msg { Type = Proto.REJECTED, Reason = "bad_pin" }.ToJson()); Log?.Invoke("PIN incorrecto."); return; }
+                { f.WriteLine(new Msg { Type = Proto.REJECTED, Reason = "bad_pin" }.ToJson()); Log?.Invoke(I18n.T("log_pin_incorrect")); return; }
 
                 f.WriteLine(new Msg { Type = Proto.ACCEPTED }.ToJson());
 
@@ -156,11 +156,11 @@ public sealed class TransferService : IDisposable
                             Progress?.Invoke(Math.Min(1.0, (baseDone + written) / (double)total)));
                     }
                     done += size;
-                    Log?.Invoke($"Recibido: {name} ({FormatSize(size)})");
+                    Log?.Invoke(I18n.T("log_received_file", name, FormatSize(size)));
                 }
             }
         }
-        catch (Exception ex) { Log?.Invoke("Error en recepción: " + ex.Message); }
+        catch (Exception ex) { Log?.Invoke(I18n.T("log_receive_error", ex.Message)); }
         finally
         {
             Progress?.Invoke(0);
@@ -171,7 +171,7 @@ public sealed class TransferService : IDisposable
     public async Task<bool> SendFilesAsync(Peer peer, IEnumerable<string> paths, Func<Task<string?>> pinProvider)
     {
         var files = paths.Where(File.Exists).ToList();
-        if (files.Count == 0) { Log?.Invoke("No hay archivos válidos que enviar."); return false; }
+        if (files.Count == 0) { Log?.Invoke(I18n.T("log_no_valid_files")); return false; }
         long totalSize = files.Sum(p => new FileInfo(p).Length);
 
         try
@@ -191,16 +191,16 @@ public sealed class TransferService : IDisposable
 
             var req = Msg.FromJson(f.ReadLine() ?? "");
             if (req == null || req.Type != Proto.PIN_REQUIRED)
-            { Log?.Invoke("El receptor no solicitó PIN."); return false; }
+            { Log?.Invoke(I18n.T("log_no_pin_requested")); return false; }
 
             string? pin = await pinProvider();
-            if (string.IsNullOrWhiteSpace(pin)) { Log?.Invoke("Envío cancelado."); return false; }
+            if (string.IsNullOrWhiteSpace(pin)) { Log?.Invoke(I18n.T("log_send_cancelled")); return false; }
             f.WriteLine(new Msg { Type = Proto.PIN, Pin = pin!.Trim() }.ToJson());
 
             var resp = Msg.FromJson(f.ReadLine() ?? "");
             if (resp == null || resp.Type != Proto.ACCEPTED)
             {
-                Log?.Invoke("Rechazado por el receptor: " + (resp?.Reason ?? "desconocido"));
+                Log?.Invoke(I18n.T("log_rejected", resp?.Reason ?? I18n.T("reason_unknown")));
                 return false;
             }
 
@@ -217,13 +217,13 @@ public sealed class TransferService : IDisposable
                         Progress?.Invoke(Math.Min(1.0, (baseDone + sent) / (double)total)));
                 }
                 done += fi.Length;
-                Log?.Invoke($"Enviado: {fi.Name} ({FormatSize(fi.Length)})");
+                Log?.Invoke(I18n.T("log_sent_file", fi.Name, FormatSize(fi.Length)));
             }
             f.WriteLine(new Msg { Type = Proto.DONE }.ToJson());
-            Log?.Invoke("Transferencia completada.");
+            Log?.Invoke(I18n.T("log_transfer_complete"));
             return true;
         }
-        catch (Exception ex) { Log?.Invoke("Error en envío: " + ex.Message); return false; }
+        catch (Exception ex) { Log?.Invoke(I18n.T("log_send_error", ex.Message)); return false; }
         finally { Progress?.Invoke(0); }
     }
 

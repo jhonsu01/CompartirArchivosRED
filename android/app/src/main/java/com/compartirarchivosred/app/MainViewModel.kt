@@ -21,6 +21,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
+import com.compartirarchivosred.app.i18n.I18n
 import com.compartirarchivosred.app.model.IncomingInfo
 import com.compartirarchivosred.app.model.Peer
 import com.compartirarchivosred.app.net.DiscoveryService
@@ -63,15 +64,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Carpeta donde llegan los archivos, como File (para el administrador de archivos).
      *  Si la recepción es una carpeta SAF, se muestra la interna de la app. */
-    val receiveDirFile: java.io.File get() = transfer.receiveDir ?: transfer.downloadDir
+    val receiveDirFile: File get() = transfer.receiveDir ?: transfer.downloadDir
 
     init {
+        I18n.init(app)
         createChannel(app)
         receiveFolder = transfer.downloadDir.absolutePath
         loadReceiveFolder(app)
         transfer.startServer()
         discovery.start()
-        addLog("Listo. Buscando dispositivos en la red…")
+        addLog(I18n.t("log_ready"))
     }
 
     // ---- Notificaciones ----
@@ -81,7 +83,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun createChannel(app: Application) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val ch = NotificationChannel(
-                "transfers", "Transferencias", NotificationManager.IMPORTANCE_DEFAULT
+                "transfers", I18n.t("notif_channel_transfers"), NotificationManager.IMPORTANCE_DEFAULT
             )
             (app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
                 .createNotificationChannel(ch)
@@ -106,7 +108,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     // ---- Carpeta de recepción ----
 
     /** Carpeta de recepción vía explorador interno (java.io.File), útil en Android TV. */
-    fun setReceiveDir(dir: java.io.File) {
+    fun setReceiveDir(dir: File) {
         val app = getApplication<Application>()
         app.getSharedPreferences("settings", Context.MODE_PRIVATE).edit()
             .putString("receive_dir", dir.absolutePath)
@@ -114,7 +116,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         transfer.receiveTreeUri = null
         transfer.receiveDir = dir
         receiveFolder = dir.absolutePath
-        addLog("Carpeta de recepción: ${dir.absolutePath}")
+        addLog(I18n.t("log_receive_folder", dir.absolutePath))
     }
 
     /** Fija la carpeta de recepción (árbol SAF elegido por el usuario) y la persiste. */
@@ -132,7 +134,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         transfer.receiveDir = null
         transfer.receiveTreeUri = uri
         receiveFolder = folderLabel(app, uri)
-        addLog("Carpeta de recepción: $receiveFolder")
+        addLog(I18n.t("log_receive_folder", receiveFolder))
     }
 
     private fun loadReceiveFolder(app: Application) {
@@ -146,7 +148,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         val dir = prefs.getString("receive_dir", null)
         if (dir != null) {
-            transfer.receiveDir = java.io.File(dir)
+            transfer.receiveDir = File(dir)
             receiveFolder = dir
         }
     }
@@ -210,6 +212,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     companion object {
-        private const val CANCEL = " CANCEL"
+        private const val CANCEL = "\u0000CANCEL"
     }
 }

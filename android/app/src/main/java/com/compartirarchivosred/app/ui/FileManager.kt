@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import com.compartirarchivosred.app.i18n.I18n
 import com.compartirarchivosred.app.net.formatSize
 import java.io.File
 import java.text.SimpleDateFormat
@@ -86,14 +87,14 @@ fun FileManagerScreen(startDir: File) {
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                if (movingFile != null) "Mover a…" else "Archivos",
+                if (movingFile != null) I18n.t("move_to_title") else I18n.t("tab_files"),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.weight(1f)
             )
-            TextButton(onClick = { currentDir = home }) { Text("Recibidos") }
-            TextButton(onClick = { currentDir = root }) { Text("Almacenamiento") }
+            TextButton(onClick = { currentDir = home }) { Text(I18n.t("received_shortcut")) }
+            TextButton(onClick = { currentDir = root }) { Text(I18n.t("storage_shortcut")) }
         }
         Text(
             currentDir.absolutePath,
@@ -106,26 +107,26 @@ fun FileManagerScreen(startDir: File) {
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Moviendo «${mf.name}»",
+                    I18n.t("moving_item", mf.name),
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f),
                     maxLines = 1
                 )
-                TextButton(onClick = { movingFile = null }) { Text("Cancelar") }
+                TextButton(onClick = { movingFile = null }) { Text(I18n.t("cancel")) }
                 Spacer(Modifier.width(8.dp))
                 Button(
                     onClick = {
                         val target = movingFile
                         if (target != null && moveInto(target, currentDir)) {
-                            Toast.makeText(context, "Movido a ${currentDir.name}", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, I18n.t("moved_to", currentDir.name), Toast.LENGTH_SHORT).show()
                         } else {
-                            Toast.makeText(context, "No se pudo mover el archivo.", Toast.LENGTH_LONG).show()
+                            Toast.makeText(context, I18n.t("cannot_move"), Toast.LENGTH_LONG).show()
                         }
                         movingFile = null
                         refreshKey++
                     },
                     enabled = canRead
-                ) { Text("Mover aquí") }
+                ) { Text(I18n.t("move_here")) }
             }
         }
 
@@ -134,7 +135,7 @@ fun FileManagerScreen(startDir: File) {
         LazyColumn(Modifier.fillMaxSize()) {
             if (canGoUp) {
                 item {
-                    ItemRow(icon = "⬆", name = "..", subtitle = "Subir un nivel") {
+                    ItemRow(icon = "⬆", name = "..", subtitle = I18n.t("go_up")) {
                         currentDir = currentDir.parentFile ?: root
                     }
                 }
@@ -143,16 +144,16 @@ fun FileManagerScreen(startDir: File) {
                 item {
                     Column(Modifier.fillMaxWidth().padding(12.dp)) {
                         Text(
-                            "No se pueden leer los archivos de esta carpeta.",
+                            I18n.t("cannot_read_folder"),
                             color = MaterialTheme.colorScheme.onBackground
                         )
                         Spacer(Modifier.height(8.dp))
                         Row {
                             Button(onClick = {
                                 requestStorage(context, manageLauncher, permLauncher)
-                            }) { Text("Conceder acceso") }
+                            }) { Text(I18n.t("grant_access")) }
                             Spacer(Modifier.width(8.dp))
-                            TextButton(onClick = { currentDir = root }) { Text("Ir al almacenamiento") }
+                            TextButton(onClick = { currentDir = root }) { Text(I18n.t("go_to_storage")) }
                         }
                     }
                 }
@@ -163,7 +164,7 @@ fun FileManagerScreen(startDir: File) {
                         ItemRow(
                             icon = "📁",
                             name = entry.name,
-                            subtitle = if (count != null) "$count elementos · ${fmtDate(entry)}" else fmtDate(entry)
+                            subtitle = if (count != null) "${I18n.t("items_count", count)} · ${fmtDate(entry)}" else fmtDate(entry)
                         ) { currentDir = entry }
                     } else {
                         ItemRow(
@@ -184,13 +185,13 @@ fun FileManagerScreen(startDir: File) {
             title = { Text(f.name, maxLines = 1) },
             text = {
                 Column {
-                    ActionItem("Abrir") { openFile(context, f); actionFile = null }
-                    ActionItem("Mover a") { movingFile = f; actionFile = null }
-                    ActionItem("Renombrar") { renameFile = f; actionFile = null }
-                    ActionItem("Borrar") { deleteFile = f; actionFile = null }
+                    ActionItem(I18n.t("open")) { openFile(context, f); actionFile = null }
+                    ActionItem(I18n.t("action_move_to")) { movingFile = f; actionFile = null }
+                    ActionItem(I18n.t("action_rename")) { renameFile = f; actionFile = null }
+                    ActionItem(I18n.t("action_delete")) { deleteFile = f; actionFile = null }
                 }
             },
-            confirmButton = { TextButton(onClick = { actionFile = null }) { Text("Cerrar") } }
+            confirmButton = { TextButton(onClick = { actionFile = null }) { Text(I18n.t("close")) } }
         )
     }
 
@@ -199,21 +200,21 @@ fun FileManagerScreen(startDir: File) {
         var name by remember(f) { mutableStateOf(f.name) }
         AlertDialog(
             onDismissRequest = { renameFile = null },
-            title = { Text("Renombrar") },
+            title = { Text(I18n.t("action_rename")) },
             text = { OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true) },
             confirmButton = {
                 TextButton(onClick = {
                     val target = File(f.parentFile, name.trim())
                     if (name.isNotBlank() && f.renameTo(target)) {
-                        Toast.makeText(context, "Renombrado", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, I18n.t("renamed_ok"), Toast.LENGTH_SHORT).show()
                     } else {
-                        Toast.makeText(context, "No se pudo renombrar.", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, I18n.t("cannot_rename"), Toast.LENGTH_LONG).show()
                     }
                     renameFile = null
                     refreshKey++
-                }) { Text("Aceptar") }
+                }) { Text(I18n.t("accept")) }
             },
-            dismissButton = { TextButton(onClick = { renameFile = null }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { renameFile = null }) { Text(I18n.t("cancel")) } }
         )
     }
 
@@ -221,20 +222,20 @@ fun FileManagerScreen(startDir: File) {
     deleteFile?.let { f ->
         AlertDialog(
             onDismissRequest = { deleteFile = null },
-            title = { Text("Borrar") },
-            text = { Text("¿Borrar «${f.name}»? Esta acción no se puede deshacer.") },
+            title = { Text(I18n.t("action_delete")) },
+            text = { Text(I18n.t("delete_confirm", f.name)) },
             confirmButton = {
                 TextButton(onClick = {
                     if (f.deleteRecursively()) {
-                        Toast.makeText(context, "Borrado", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, I18n.t("deleted_ok"), Toast.LENGTH_SHORT).show()
                     } else {
-                        Toast.makeText(context, "No se pudo borrar.", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, I18n.t("cannot_delete"), Toast.LENGTH_LONG).show()
                     }
                     deleteFile = null
                     refreshKey++
-                }) { Text("Borrar") }
+                }) { Text(I18n.t("action_delete")) }
             },
-            dismissButton = { TextButton(onClick = { deleteFile = null }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { deleteFile = null }) { Text(I18n.t("cancel")) } }
         )
     }
 }
@@ -319,11 +320,11 @@ private fun openFile(context: Context, file: File) {
     } catch (e: ActivityNotFoundException) {
         Toast.makeText(
             context,
-            "No hay una app instalada para abrir este tipo de archivo.",
+            I18n.t("no_app_for_file"),
             Toast.LENGTH_LONG
         ).show()
     } catch (e: Exception) {
-        Toast.makeText(context, "No se pudo abrir el archivo.", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, I18n.t("cannot_open_file"), Toast.LENGTH_LONG).show()
     }
 }
 
@@ -348,6 +349,6 @@ private fun requestStorage(
             permLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
         }
     } catch (e: Exception) {
-        Toast.makeText(context, "No se pudo abrir la pantalla de permisos.", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, I18n.t("cannot_open_permissions"), Toast.LENGTH_LONG).show()
     }
 }
