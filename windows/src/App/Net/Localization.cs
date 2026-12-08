@@ -27,7 +27,12 @@ public static class I18n
         new LanguageOption("ko", "한국어"),
     };
 
-    private static string _currentCode = LoadInitialLanguage();
+    private static string _currentCode = "en";
+
+    static I18n()
+    {
+        _currentCode = LoadInitialLanguage();
+    }
 
     public static string CurrentCode => _currentCode;
 
@@ -91,7 +96,7 @@ public static class I18n
             ["share_pin_prompt"] = "Share this PIN with the sender:",
             ["devices_on_network"] = "Devices on your network",
             ["open_folder"] = "Open folder",
-            ["send_files"] = "📤 Send files",
+            ["send_files"] = "Send files",
             ["incoming_banner"] = "«{0}» wants to send you {1} file(s) ({2}).",
             ["select_files_title"] = "Select files to send",
             ["choose_folder_title"] = "Choose download folder",
@@ -129,7 +134,7 @@ public static class I18n
             ["share_pin_prompt"] = "Comparte este PIN con quien te envía:",
             ["devices_on_network"] = "Dispositivos en tu red",
             ["open_folder"] = "Abrir carpeta",
-            ["send_files"] = "📤 Enviar archivos",
+            ["send_files"] = "Enviar archivos",
             ["incoming_banner"] = "«{0}» quiere enviarte {1} archivo(s) ({2}).",
             ["select_files_title"] = "Selecciona archivos a enviar",
             ["choose_folder_title"] = "Elige la carpeta de descargas",
@@ -167,7 +172,7 @@ public static class I18n
             ["share_pin_prompt"] = "Compartilhe este PIN com o remetente:",
             ["devices_on_network"] = "Dispositivos na sua rede",
             ["open_folder"] = "Abrir pasta",
-            ["send_files"] = "📤 Enviar arquivos",
+            ["send_files"] = "Enviar arquivos",
             ["incoming_banner"] = "«{0}» quer enviar {1} arquivo(s) ({2}).",
             ["select_files_title"] = "Selecione os arquivos para enviar",
             ["choose_folder_title"] = "Escolha a pasta de downloads",
@@ -205,7 +210,7 @@ public static class I18n
             ["share_pin_prompt"] = "Partagez ce code PIN avec l'expéditeur :",
             ["devices_on_network"] = "Appareils sur votre réseau",
             ["open_folder"] = "Ouvrir le dossier",
-            ["send_files"] = "📤 Envoyer des fichiers",
+            ["send_files"] = "Envoyer des fichiers",
             ["incoming_banner"] = "« {0} » souhaite vous envoyer {1} fichier(s) ({2}).",
             ["select_files_title"] = "Sélectionner les fichiers à envoyer",
             ["choose_folder_title"] = "Choisir le dossier de téléchargement",
@@ -243,7 +248,7 @@ public static class I18n
             ["share_pin_prompt"] = "Teilen Sie diese PIN mit dem Absender:",
             ["devices_on_network"] = "Geräte in Ihrem Netzwerk",
             ["open_folder"] = "Ordner öffnen",
-            ["send_files"] = "📤 Dateien senden",
+            ["send_files"] = "Dateien senden",
             ["incoming_banner"] = "„{0}“ möchte Ihnen {1} Datei(en) ({2}) senden.",
             ["select_files_title"] = "Dateien zum Senden auswählen",
             ["choose_folder_title"] = "Download-Ordner wählen",
@@ -281,7 +286,7 @@ public static class I18n
             ["share_pin_prompt"] = "Сообщите этот PIN отправителю:",
             ["devices_on_network"] = "Устройства в вашей сети",
             ["open_folder"] = "Открыть папку",
-            ["send_files"] = "📤 Отправить файлы",
+            ["send_files"] = "Отправить файлы",
             ["incoming_banner"] = "«{0}» хочет отправить вам {1} файл(ов) ({2}).",
             ["select_files_title"] = "Выберите файлы для отправки",
             ["choose_folder_title"] = "Выберите папку загрузок",
@@ -319,7 +324,7 @@ public static class I18n
             ["share_pin_prompt"] = "将此 PIN 码告诉发送方：",
             ["devices_on_network"] = "网络中的设备",
             ["open_folder"] = "打开文件夹",
-            ["send_files"] = "📤 发送文件",
+            ["send_files"] = "发送文件",
             ["incoming_banner"] = "“{0}”想要向您发送 {1} 个文件（{2}）。",
             ["select_files_title"] = "选择要发送的文件",
             ["choose_folder_title"] = "选择下载文件夹",
@@ -357,7 +362,7 @@ public static class I18n
             ["share_pin_prompt"] = "この PIN を送信者に伝えてください：",
             ["devices_on_network"] = "ネットワーク上のデバイス",
             ["open_folder"] = "フォルダーを開く",
-            ["send_files"] = "📤 ファイルを送信",
+            ["send_files"] = "ファイルを送信",
             ["incoming_banner"] = "「{0}」が {1} 件のファイル（{2}）を送信しようとしています。",
             ["select_files_title"] = "送信するファイルを選択",
             ["choose_folder_title"] = "ダウンロードフォルダーを選択",
@@ -395,7 +400,7 @@ public static class I18n
             ["share_pin_prompt"] = "보내는 사람에게 이 PIN을 알려주세요:",
             ["devices_on_network"] = "네트워크의 기기",
             ["open_folder"] = "폴더 열기",
-            ["send_files"] = "📤 파일 보내기",
+            ["send_files"] = "파일 보내기",
             ["incoming_banner"] = "«{0}»에서 파일 {1}개({2})를 보내려고 합니다.",
             ["select_files_title"] = "보낼 파일 선택",
             ["choose_folder_title"] = "다운로드 폴더 선택",

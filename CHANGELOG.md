@@ -6,6 +6,13 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-08
+
+### Corregido
+
+- **Arranque en Windows y Linux (`TypeInitializationException`)**: corregido el orden de inicialización estática en `I18n` (`Localization.cs`) mediante constructor estático explícito para cargar las traducciones antes de detectar el idioma inicial.
+- **Renderizado CJK en Linux (Avalonia)**: eliminado el prefijo emoji en el botón de envío para evitar fallos de sustitución de fuente en distribuciones sin fuente de emojis a color.
+
 ## [0.8.0] - 2026-12-08
 
 ### Añadido
@@ -136,7 +143,8 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 - Protocolo común documentado en `shared/protocol/PROTOCOL.md`.
 - CI/CD con GitHub Actions: build + publicación automática de **APK** y **MSI** en cada release (tag `v*`).
 
-[Unreleased]: https://github.com/jhonsu01/CompartirArchivosRED/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/jhonsu01/CompartirArchivosRED/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/jhonsu01/CompartirArchivosRED/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/jhonsu01/CompartirArchivosRED/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/jhonsu01/CompartirArchivosRED/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/jhonsu01/CompartirArchivosRED/compare/v0.5.0...v0.6.0

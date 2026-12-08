@@ -10,7 +10,7 @@
     <RootNamespace>CompartirArchivosRED</RootNamespace>
     <Product>Compartir Archivos RED</Product>
     <Company>Jhon Supelano</Company>
-    <Version>0.8.0</Version>
+    <Version>0.8.1</Version>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
